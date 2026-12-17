@@ -21,7 +21,7 @@ The Munin container (which monitors all others) exposes port `80` (for Munin web
 
 Apache-based reverse proxy exposes all HTTP-based services on port 80 (accessing those services through their individual port will probably be deprecated in the future):
 
-- /api/ (8005)
+- /api/ (8005; the proxy strips the prefix: the REST endpoints are at /api/api/, its documentation at /api/docs, and DT Explorer at /api/dt_explorer/)
 - /safe-api/ (8006)
 - /mon/ (4000)
 - /web/ (5555)
