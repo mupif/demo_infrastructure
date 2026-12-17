@@ -22,7 +22,7 @@ RUN mkdir -p /etc/apt/keyrings; curl -fsSL https://deb.nodesource.com/gpgkey/nod
 # build-time configuration (after the big apt-get download so that it is cached across variants)
 ARG MUPIF_BRANCH=master
 ARG MUPIFDB_BRANCH=master
-ARG DTVISUALIZER_BRANCH=master
+ARG DTEXPLORER_BRANCH=master
 ARG MUPIF_VPN_NAME=mp-test
 ARG MUPIF_NS_HOST=127.0.0.1
 ARG MUPIF_NS_PORT=10000
@@ -39,7 +39,7 @@ ENV MUPIF_MONITOR_OLD_DIR=${MUPIF_HOME_DIR}/monitor-old
 ENV MUPIF_MONITOR_DIR=${MUPIF_HOME_DIR}/monitor
 ENV MUPIF_DB_DIR=${MUPIF_HOME_DIR}/mupifDB
 ENV MUPIF_GIT_DIR=${MUPIF_HOME_DIR}/mupif-git
-ENV MUPIF_DTVISUALIZER_DIR=${MUPIF_HOME_DIR}/DTVisualizer
+ENV MUPIF_DTEXPLORER_DIR=${MUPIF_HOME_DIR}/DTExplorer
 ENV MUPIF_NS_DIR=${MUPIF_HOME_DIR}/nameserver
 ENV MUPIF_PERSIST_DIR=${MUPIF_HOME_DIR}/persistent
 ENV MUPIF_NS_HOST=${MUPIF_NS_HOST}
@@ -72,9 +72,9 @@ RUN cd ${MUPIF_MONITOR_DIR}; npm install; MUPIF_API_URL="http://127.0.0.1/safe-a
 # clone mupif and mupifDB
 RUN git clone --branch ${MUPIF_BRANCH} https://github.com/mupif/mupif.git ${MUPIF_GIT_DIR}
 RUN git clone --branch ${MUPIFDB_BRANCH} https://github.com/mupif/MupifDB.git ${MUPIF_DB_DIR}
-# DT Visualizer: the REST API serves its DTExplorer/ (static files, nothing to build) under /dt_explorer/,
-# see DT_EXPLORER_PATH in supervisor-mupifdb-*.conf; through the proxy: /api/dt_explorer/
-RUN git clone --branch ${DTVISUALIZER_BRANCH} https://github.com/mupif/DTVisualizer.git ${MUPIF_DTVISUALIZER_DIR}
+# DT Explorer (Digital Twin Explorer): the REST API serves its Explorer/ (static files, nothing to build) under
+# /dt_explorer/, see DT_EXPLORER_PATH in supervisor-mupifdb-*.conf; through the proxy: /api/dt_explorer/
+RUN git clone --branch ${DTEXPLORER_BRANCH} https://github.com/mupif/DTExplorer.git ${MUPIF_DTEXPLORER_DIR}
 # install mupif as editable (so that git pull inside container updates mupif automatically)
 RUN pip3 install -e ${MUPIF_GIT_DIR}
 # install mupif and mupifDB depenencies (mupifDB is run from the repo directory, no need to install)

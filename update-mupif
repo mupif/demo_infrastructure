@@ -3,7 +3,7 @@ set -e -x
 export PIP_BREAK_SYSTEM_PACKAGES=1
 main(){
 	# static files served by the REST API (no requirements, no restart needed)
-	git -C /var/lib/mupif/DTVisualizer pull --ff
+	git -C /var/lib/mupif/DTExplorer pull --ff
 	for d in /var/lib/mupif/{mupif-git,mupifDB,monitor-old}; do
 	    git -C $d pull --ff
 	    python3 -m pip install -r $d/requirements.txt | grep -v 'Requirement already satisfied:' || true
