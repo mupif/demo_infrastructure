@@ -6,7 +6,6 @@ These are the ports the services think they run on (inside the container); the a
 - 80: apache proxy (including static page directory) (this is not yet done in all containers)
 - 4000: Quasar-based monitor
 - 5000: old REST API
-- 5555: Flask-based web interface
 - 8000: old monitor
 - 8005: full REST API (FastAPI)
 - 8006: "safe" REST API (FastAPI)
@@ -24,7 +23,6 @@ Apache-based reverse proxy exposes all HTTP-based services on port 80 (accessing
 - /api/ (8005; the proxy strips the prefix: the REST endpoints are at /api/api/, its documentation at /api/docs, and DT Explorer at /api/dt_explorer/)
 - /safe-api/ (8006)
 - /mon/ (4000)
-- /web/ (5555)
 - /sched/ (8001)
 - /api-old/ (5000)
 - /mon-old/ (8000)
@@ -56,5 +54,5 @@ Munin container is accessible as:
 
 # Project domains
 
-Projects have their own domains (such as test.mupif.org) which expose some HTTP services such as `/safe-api/`, `/mon/`, `/web/`.
+Projects have their own domains (such as test.mupif.org) which expose some HTTP services such as `/safe-api/`, `/mon/`, `/api/dt_explorer/`.
 

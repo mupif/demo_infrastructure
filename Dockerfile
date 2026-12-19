@@ -106,7 +106,6 @@ COPY wg-json_DOWNLOADED /usr/share/doc/wireguard-tools/examples/json/wg-json
 COPY etc/tmux.conf /etc/tmux.conf
 COPY etc/munin-node.conf /etc/munin/munin-node.conf
 COPY update-mupif /usr/local/bin/update-mupif
-COPY web_ui_config.json ${MUPIF_PERSIST_DIR}/web_ui_config.json
 ##
 ## fix permissions before serving the files through apache
 RUN chown mupif: -R ${MUPIF_MONITOR_DIR}/dist
