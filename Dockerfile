@@ -56,7 +56,6 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ##
 RUN useradd --create-home --home-dir ${MUPIF_HOME_DIR} --system mupif && echo "mupif:mupif" | chpasswd
 COPY apache2.conf ${MUPIF_HOME_DIR}/apache2.conf
-COPY www ${MUPIF_HOME_DIR}/www
 RUN mkdir -p ${MUPIF_HOME_DIR} && chown mupif: -R ${MUPIF_HOME_DIR}
 RUN pip3 install --prefer-binary 'numpy>=1.20' 'scipy==1.11.0'
 # install Pyro5 from git (this specific commit)
@@ -112,4 +111,6 @@ COPY update-mupif /usr/local/bin/update-mupif
 ##
 ## fix permissions before serving the files through apache
 RUN chown mupif: -R ${MUPIF_MONITOR_DIR}/dist
+# the landing page last: editing it does not rebuild the layers above
+COPY --chown=mupif:mupif www ${MUPIF_HOME_DIR}/www
 EXPOSE 80
