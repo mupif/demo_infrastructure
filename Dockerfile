@@ -93,7 +93,9 @@ COPY supervisor-mupifdb-${MUPIFDB_BRANCH}.conf /etc/supervisor/conf.d/mupifdb.co
 # make MUPIF_VPN_NAME available to supervisor
 ENV MUPIF_VPN_NAME=$MUPIF_VPN_NAME
 ENV MUPIF_PERSISTENT=${MUPIF_HOME_DIR}/persistent
-CMD ["sh", "-c", "mkdir -p /var/lib/mupif/persistent/logs && chmod -R 777 /var/lib/mupif/persistent && /usr/bin/supervisord"]
+# a scheduler pidfile left by the previous run of the container is stale (one scheduler per container): the new
+# scheduler would get the same PID in the fresh PID namespace, take it for a running one and exit ("Already running")
+CMD ["sh", "-c", "mkdir -p /var/lib/mupif/persistent/logs && chmod -R 777 /var/lib/mupif/persistent && rm -f /var/lib/mupif/mupifDB_scheduler_pidfile && /usr/bin/supervisord"]
 # allow to run wireguard config from the unprivileged monitor via sudo
 # the file under /etc/sudoers.d must NOT contain ., otherwise is ignored (!!) (https://superuser.com/a/869145/121677)
 ADD etc/10-wireguard-show /etc/sudoers.d/
