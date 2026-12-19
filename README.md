@@ -1,6 +1,61 @@
+# MuPIF demo infrastructure
 
+All central services of a [MuPIF](https://github.com/mupif/mupif) platform in one Docker container, for
+demonstration and training:
 
-# Wireguard config
+* **MuPIF DB**: MongoDB, the REST API with the Entity Data Model (EDM) of Digital Twins, and the workflow scheduler;
+* the **Pyro name server** and example model servers;
+* the **monitor** of the platform, and the **safe API** it reads;
+* **DT Explorer** (Digital Twin Explorer), the browser tool exploring the Digital Twins stored in MuPIF DB;
+* an Apache proxy serving all of them on port 80, with a landing page;
+* optionally a WireGuard VPN connecting model servers elsewhere ([Wireguard config](#wireguard-config)).
+
+It is intended solely for demonstration and training. For production, a distributed setup secured within a private
+VPN is recommended.
+
+## Quick start
+
+```bash
+docker build -t mupif/demo_infrastructure .
+docker run -d --name mupif-demo -p 8080:80 mupif/demo_infrastructure
+```
+
+Open <http://localhost:8080/> (the services take about a minute to start). The browser tools need an account: use
+the [demo account](#demo-account) shown on the landing page (`demo@mupif.org`, password `mupif-demo`).
+
+`make` builds and starts it with `docker compose` (`container.yml`, port 80), with the configuration described below.
+
+## Interfaces
+
+The landing page links the interfaces of the platform:
+
+![Landing page](doc/screenshots/landing-page.png)
+
+| Interface | Address | |
+|---|---|---|
+| Monitor | `/mon/` | Services, schedulers, executions, model servers and the VPN of the platform |
+| DT Explorer | `/api/dt_explorer/` | The Digital Twins stored in MuPIF DB: entities, their links, and the workflow executions which produced and used them ([DTExplorer](https://github.com/mupif/DTExplorer)) |
+| REST API | `/api/docs` | The documentation of the REST API of MuPIF DB, with requests that can be tried |
+| Workflow Editor, Model API Generator, MuPIF Documentation | mupif.org | External tools and the documentation |
+
+The REST API itself is at `/api/api/…` (Apache serves the API server under `/api/`), the safe API at `/safe-api/`;
+see [PORTS.md](PORTS.md) for all ports and addresses.
+
+**Monitor**: the state of the platform's services, the schedulers and their executions, and the model servers.
+
+![Monitor](doc/screenshots/monitor.png)
+
+**DT Explorer**: sign in with the demo account; open an entity (File › Open entity…), expand it step by step, follow
+the executions which produced it and those which used it, and inspect metadata and data.
+
+![DT Explorer](doc/screenshots/dt-explorer.png)
+
+**REST API**: the endpoints of MuPIF DB (OpenAPI). To try those which need an account, run `POST /api/login` with the
+demo account, then *Authorize* with the `access_token` it returns.
+
+![REST API documentation](doc/screenshots/rest-api.png)
+
+## Wireguard config
 
 ```
 git clone git@github.com:mupif/wireguard-generator.git
