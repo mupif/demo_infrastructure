@@ -1,0 +1,114 @@
+#!/usr/bin/python3
+"""
+Create the demo account of the container and hand it to the programs which need one.
+
+The REST API of MuPIF DB requires an account (since mupifDB's "API authentication", October 2025). The demo
+container therefore has one known account, ``MUPIF_DEMO_USER`` / ``MUPIF_DEMO_PASSWORD`` (environment; defaults in
+the Dockerfile, ``docker run -e`` overrides them). At every start of the container (a supervisor program run once):
+
+1. wait for the REST API (``MUPIFDB_REST_SERVER``, default ``http://127.0.0.1:8005/``);
+2. make sure the account exists and signs in with the configured password: it is registered through the API
+   (``POST /api/register``, which hashes the password as the API does); an existing account whose password differs
+   (the configuration changed) is registered again;
+3. give it administrator rights (MongoDB, ``MuPIF.user.rights_admin``): the scheduler's lease operations need an
+   administrator or an account of ``MUPIFDB_SCHEDULER_ACCOUNTS``, and the demo is meant to be used fully;
+4. write it to ``API_CREDENTIALS_FILE`` (``{"username", "password"}``, readable by the mupif user only), which the
+   scheduler and the executions it starts read (``mupifDB.api.client_mupif``);
+5. show it on the landing page (between the ``demo-account`` markers of ``www/index.html``).
+
+The account is a convenience of a throwaway demonstration, not a protection: its password is public.
+"""
+import json
+import os
+import pwd
+import re
+import sys
+import time
+
+import pymongo
+import requests
+
+API = os.environ.get('MUPIFDB_REST_SERVER', 'http://127.0.0.1:8005/').rstrip('/') + '/api/'
+USER = os.environ.get('MUPIF_DEMO_USER', 'demo@mupif.org')
+PASSWORD = os.environ.get('MUPIF_DEMO_PASSWORD', 'mupif-demo')
+CREDENTIALS = os.environ.get('API_CREDENTIALS_FILE', '/var/lib/mupif/persistent/api-credentials.json')
+HOME = os.environ.get('MUPIF_HOME_DIR', '/var/lib/mupif')
+MONGO = 'mongodb://localhost:' + os.environ.get('MUPIFDB_MONGODB_PORT', '27017')
+#: how long to wait for the REST API (s)
+WAIT = 180
+
+
+def log(msg):
+    print(f'mupif-demo-account: {msg}', flush=True)
+
+
+def wait_for_api():
+    end = time.time() + WAIT
+    while True:
+        try:
+            # any answer (401 without a token) means the API runs
+            requests.get(API + 'current_user', timeout=5)
+            return
+        except requests.RequestException:
+            if time.time() > end:
+                sys.exit(f'mupif-demo-account: the REST API at {API} did not answer within {WAIT} s')
+            time.sleep(2)
+
+
+def signs_in():
+    r = requests.post(API + 'login', data={'username': USER, 'password': PASSWORD}, timeout=10)
+    return r.status_code == 200
+
+
+def ensure_account(users):
+    if users.find_one({'mail': USER}) is not None and signs_in():
+        return 'exists'
+    state = 'created'
+    if users.find_one({'mail': USER}) is not None:
+        # the configured password changed: register the account again
+        users.delete_one({'mail': USER})
+        state = 'password changed, created again'
+    r = requests.post(API + 'register', data={'username': USER, 'password': PASSWORD}, timeout=10)
+    if r.status_code != 200:
+        sys.exit(f'mupif-demo-account: registering {USER} failed: {r.status_code} {r.text}')
+    if not signs_in():
+        sys.exit(f'mupif-demo-account: {USER} was registered but cannot sign in')
+    return state
+
+
+def write_credentials():
+    os.makedirs(os.path.dirname(CREDENTIALS), exist_ok=True)
+    tmp = CREDENTIALS + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump({'username': USER, 'password': PASSWORD}, f)
+    mupif = pwd.getpwnam('mupif')
+    os.chown(tmp, mupif.pw_uid, mupif.pw_gid)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, CREDENTIALS)
+
+
+def show_on_landing_page():
+    page = os.path.join(HOME, 'www', 'index.html')
+    with open(page) as f:
+        html = f.read()
+    esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    block = (f'<!-- demo-account -->Demo account: <code>{esc(USER)}</code>, password '
+             f'<code>{esc(PASSWORD)}</code><!-- /demo-account -->')
+    new = re.sub(r'<!-- demo-account -->.*?<!-- /demo-account -->', lambda m: block, html, flags=re.S)
+    if new != html:
+        with open(page, 'w') as f:
+            f.write(new)
+
+
+def main():
+    wait_for_api()
+    users = pymongo.MongoClient(MONGO).MuPIF.user
+    state = ensure_account(users)
+    users.update_one({'mail': USER}, {'$set': {'rights_admin': True}})
+    write_credentials()
+    show_on_landing_page()
+    log(f'account {USER} ({state}, administrator), credentials in {CREDENTIALS}')
+
+
+if __name__ == '__main__':
+    main()

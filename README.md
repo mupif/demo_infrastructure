@@ -21,6 +21,18 @@ python3 wireguard-generator/easier-wg-quick.py -c mp-test.json
 
 2. Adjust services/central/volumes so that `persistent` points to the presistent storage directory.
 
+### Demo account
+
+The REST API of MuPIF DB requires an account. At every start the container makes sure the **demo account** exists
+(`mupif-demo-account`, a supervisor program run once): it registers it through the API, makes it an administrator,
+writes it to `persistent/api-credentials.json` (`API_CREDENTIALS_FILE` of the scheduler, which waits for it) and
+shows it on the landing page. Sign in with it in the browser tools (DT Explorer at `/api/dt_explorer/`, `/api/docs`).
+
+* `MUPIF_DEMO_USER` (default `demo@mupif.org`) and `MUPIF_DEMO_PASSWORD` (default `mupif-demo`): build arguments,
+  and environment variables of the container (`docker run -e MUPIF_DEMO_PASSWORD=…` overrides them).
+
+The password is public: the account is a convenience of a throwaway demonstration, not a protection.
+
 ### Persistent storage
 
 The `persistent` directory (which can be mounted from anywhere) *must* be writable to everybody (`chmod a+rw persistent`) so that non-root processes inside the container may modify it, and it must contain the following configuration files:

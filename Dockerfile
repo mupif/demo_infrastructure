@@ -90,6 +90,12 @@ COPY supervisor-proxy.conf /etc/supervisor/conf.d/proxy.conf
 COPY supervisor-mupifdb-${MUPIFDB_BRANCH}.conf /etc/supervisor/conf.d/mupifdb.conf
 # make MUPIF_VPN_NAME available to supervisor
 ENV MUPIF_VPN_NAME=$MUPIF_VPN_NAME
+# the demo account (see mupif-demo-account); docker run -e MUPIF_DEMO_PASSWORD=… overrides it (declared here, late,
+# so that changing it does not rebuild the earlier layers)
+ARG MUPIF_DEMO_USER=demo@mupif.org
+ARG MUPIF_DEMO_PASSWORD=mupif-demo
+ENV MUPIF_DEMO_USER=${MUPIF_DEMO_USER}
+ENV MUPIF_DEMO_PASSWORD=${MUPIF_DEMO_PASSWORD}
 ENV MUPIF_PERSISTENT=${MUPIF_HOME_DIR}/persistent
 # a scheduler pidfile left by the previous run of the container is stale (one scheduler per container): the new
 # scheduler would get the same PID in the fresh PID namespace, take it for a running one and exit ("Already running")
@@ -107,6 +113,7 @@ COPY wg-json_DOWNLOADED /usr/share/doc/wireguard-tools/examples/json/wg-json
 COPY etc/tmux.conf /etc/tmux.conf
 COPY etc/munin-node.conf /etc/munin/munin-node.conf
 COPY update-mupif /usr/local/bin/update-mupif
+COPY mupif-demo-account /usr/local/bin/mupif-demo-account
 ##
 ## fix permissions before serving the files through apache
 RUN chown mupif: -R ${MUPIF_MONITOR_DIR}/dist
