@@ -66,7 +66,8 @@ RUN pip3 install --upgrade -r ${MUPIF_MONITOR_OLD_DIR}/requirements.txt
 RUN git clone --branch master https://github.com/mupif/mupif-monitor.git ${MUPIF_MONITOR_DIR}
 #RUN #cd ${MUPIF_MONITOR_DIR}; npm install; MUPIF_API_URL="https://${MUPIF_VPN_NAME}.mupif.org/safe-api" npx quasar build
 # && (not ;): a failing install or build stops here, not later at the missing dist/
-RUN cd ${MUPIF_MONITOR_DIR} && npm install && MUPIF_API_URL="http://127.0.0.1/safe-api" npx quasar build
+# the safe API of the server the monitor is opened from (relative: any host name and port)
+RUN cd ${MUPIF_MONITOR_DIR} && npm install && MUPIF_API_URL="/safe-api" npx quasar build
 #
 # clone mupif and mupifDB
 RUN git clone --branch ${MUPIF_BRANCH} https://github.com/mupif/mupif.git ${MUPIF_GIT_DIR}
