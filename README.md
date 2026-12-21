@@ -97,6 +97,50 @@ The `persistent` directory (which can be mounted from anywhere) *must* be writab
 
 In addition, `mongodb` directory and `nameserver.sqlite` storage will be create by services inside the container automatically.
 
+### Nameserver address
+
+The Pyro nameserver (`start-nameserver`) listens on `MUPIF_NS_HOST`:`MUPIF_NS_PORT` (build arguments, default
+`127.0.0.1:10000`), the address all processes of the platform connect to (`MUPIF_NS`). In a VPN deployment, set
+`MUPIF_NS_HOST` to the VPN address of the container: the nameserver is then reachable from the VPN only. (It used to
+listen on all interfaces, `0.0.0.0`.)
+
+### Pyro TLS (optional)
+
+The VPN admits computers: every user and process of a computer in the VPN can reach the nameserver, register a model
+of its own under the name of a real one, or remove entries. With Pyro TLS, every Pyro connection is encrypted and
+both sides present a certificate of the platform's own CA; peers without one cannot connect. It is off by default.
+All MuPIF processes of the platform, inside the container and on the nodes, must use it, or none. It needs a mupif
+with `mupif-cli ns serve` and `mupif-cli tls`; with an older mupif and `MUPIF_SSL_*` set, the nameserver refuses to
+start rather than run without TLS. See *Pyro TLS* in the MuPIF documentation (distributed computing).
+
+1. Create the CA, on the administrator's computer (`ca.key` stays there), and a certificate of the container,
+   naming `MUPIF_NS_HOST` and `127.0.0.1`:
+
+   ```
+   mupif-cli tls ca ~/mupif-ca
+   mupif-cli tls issue ~/mupif-ca central --host 10.0.0.1 --host 127.0.0.1
+   mkdir tls && cp ~/mupif-ca/ca.crt ~/mupif-ca/central.crt ~/mupif-ca/central.key tls/
+   ```
+
+2. Mount `tls` and set the variables in `container.yml` (commented out there):
+
+   ```
+         volumes:
+         - ./tls:/etc/mupif/tls:ro
+         environment:
+         - MUPIF_SSL_CERT=/etc/mupif/tls/central.crt
+         - MUPIF_SSL_KEY=/etc/mupif/tls/central.key
+         - MUPIF_SSL_CA=/etc/mupif/tls/ca.crt
+   ```
+
+   The services run as the container's `mupif` user, which must be able to read the key: give it the key's
+   ownership (`docker compose -f container.yml exec central id -u mupif` shows its uid; then
+   `sudo chown <uid> tls/central.key && chmod 0400 tls/central.key` on the host). Do not put the key into
+   `persistent` (made writable to everybody at every start).
+
+3. Each node of the platform (model servers, execution servers, workflows) gets a certificate of its own
+   (`mupif-cli tls issue ~/mupif-ca node1 --host <its VPN address>`) and sets the same three variables.
+
 ## Testing
 
 * Run `make` to build the container and bring it up in foreground.
