@@ -20,6 +20,7 @@ RUN cd /tmp && git clone https://github.com/tsl0922/ttyd.git && mkdir ttyd/build
 RUN mkdir -p /etc/apt/keyrings; curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg; export NODE_MAJOR=18; echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list; apt-get -y install nodejs npm && apt-get clean
 
 # build-time configuration (after the big apt-get download so that it is cached across variants)
+# MUPIF_BRANCH: a branch or a tag; for a reproducible deployment give a release tag (such as v2.4.0) instead of master
 ARG MUPIF_BRANCH=master
 ARG MUPIFDB_BRANCH=master
 ARG DTEXPLORER_BRANCH=master
@@ -60,8 +61,8 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
 RUN useradd --create-home --home-dir ${MUPIF_HOME_DIR} --system mupif && echo "mupif:mupif" | chpasswd
 RUN mkdir -p ${MUPIF_HOME_DIR} && chown mupif: -R ${MUPIF_HOME_DIR}
 RUN pip3 install --prefer-binary 'numpy>=1.20' 'scipy==1.11.0'
-# install Pyro5 from git (this specific commit)
-RUN pip3 install --upgrade git+https://github.com/irmen/Pyro5.git@55bec91891bb9007441024186f3c62b06a3a6870
+# Pyro5 and mupif's other dependencies come with the versions mupif is tested with, from mupif's requirements.txt
+# (installed below, after the monitor's requirements, so that its pins win)
 #
 # clone mupif monitor from git (master latest)
 RUN git clone --branch master https://github.com/mupif/mupif-openvpn-monitor.git ${MUPIF_MONITOR_OLD_DIR}

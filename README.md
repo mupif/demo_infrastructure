@@ -72,7 +72,9 @@ python3 wireguard-generator/easier-wg-quick.py -c mp-test.json
 1. adjust `ARG` variables in `Dockerfile` in the services/central/build/args section of yml file for `docker-compose`:
 
    * `MUPIF_VPN_NAME` is name fo the VPN interface inside the container, and also name of `[vpn-name].conf` Wireguard configuration inside the persistent directory (see below).
-   * `MUPIF_BRANCH` defines which MuPIF branch will be pulled for the container (default: `master`).
+   * `MUPIF_BRANCH` defines which MuPIF branch or tag will be pulled for the container (default: `master`). For a
+     deployment that a rebuild does not change, give a release tag (such as `v2.4.0`). The versions of mupif's
+     dependencies, Pyro5 included, are those of its `requirements.txt` (the versions it is tested with).
 
 2. Adjust services/central/volumes so that `persistent` points to the presistent storage directory.
 
