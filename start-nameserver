@@ -1,0 +1,30 @@
+#!/bin/sh
+# Run the Pyro nameserver of the platform (supervisor program "nameserver").
+#
+# It listens on MUPIF_NS_HOST:MUPIF_NS_PORT, the address the platform's processes connect to (MUPIF_NS): the
+# VPN address of the container in a VPN deployment, 127.0.0.1 otherwise. It used to listen on INADDR_ANY
+# (0.0.0.0), i.e. also on every other interface of the container.
+#
+# With a mupif which has "mupif-cli ns serve", that runs it: Pyro TLS if MUPIF_SSL_CERT, MUPIF_SSL_KEY and
+# MUPIF_SSL_CA are set (see README.md), each connection served by a thread. Otherwise pyro5-ns runs it,
+# without TLS; it refuses to start if MUPIF_SSL_* are set, rather than run a nameserver without TLS.
+#
+# Environment: MUPIF_NS_HOST, MUPIF_NS_PORT, MUPIF_PERSIST_DIR (nameserver.sqlite there), PYTHON (default python3),
+# PYRO5_NS (default pyro5-ns).
+set -eu
+: "${MUPIF_NS_HOST:?MUPIF_NS_HOST must be set}"
+: "${MUPIF_NS_PORT:?MUPIF_NS_PORT must be set}"
+: "${MUPIF_PERSIST_DIR:?MUPIF_PERSIST_DIR must be set}"
+PYTHON="${PYTHON:-python3}"
+storage="sql:${MUPIF_PERSIST_DIR}/nameserver.sqlite"
+
+if "$PYTHON" -m mupif.cli ns serve --help >/dev/null 2>&1; then
+    exec "$PYTHON" -m mupif.cli ns serve --host "$MUPIF_NS_HOST" --port "$MUPIF_NS_PORT" --storage "$storage"
+fi
+if [ -n "${MUPIF_SSL_CERT:-}${MUPIF_SSL_KEY:-}${MUPIF_SSL_CA:-}" ]; then
+    echo "start-nameserver: MUPIF_SSL_* are set, but the installed mupif has no 'mupif-cli ns serve' (Pyro TLS):" \
+         "not starting a nameserver without TLS. Update mupif (update-mupif)." >&2
+    exit 1
+fi
+echo "start-nameserver: the installed mupif has no 'mupif-cli ns serve': running pyro5-ns (without TLS)" >&2
+exec "${PYRO5_NS:-pyro5-ns}" --host "$MUPIF_NS_HOST" --port "$MUPIF_NS_PORT" --storage="$storage"

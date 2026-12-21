@@ -114,6 +114,7 @@ COPY wg-json_DOWNLOADED /usr/share/doc/wireguard-tools/examples/json/wg-json
 COPY etc/tmux.conf /etc/tmux.conf
 COPY etc/munin-node.conf /etc/munin/munin-node.conf
 COPY update-mupif /usr/local/bin/update-mupif
+COPY start-nameserver /usr/local/bin/start-nameserver
 COPY mupif-demo-account /usr/local/bin/mupif-demo-account
 ##
 ## fix permissions before serving the files through apache
