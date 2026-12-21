@@ -99,10 +99,12 @@ In addition, `mongodb` directory and `nameserver.sqlite` storage will be create 
 
 ### Nameserver address
 
-The Pyro nameserver (`start-nameserver`) listens on `MUPIF_NS_HOST`:`MUPIF_NS_PORT` (build arguments, default
-`127.0.0.1:10000`), the address all processes of the platform connect to (`MUPIF_NS`). In a VPN deployment, set
-`MUPIF_NS_HOST` to the VPN address of the container: the nameserver is then reachable from the VPN only. (It used to
-listen on all interfaces, `0.0.0.0`.)
+The Pyro nameserver (`start-nameserver`) listens on `MUPIF_NS_LISTEN`:`MUPIF_NS_PORT` (build arguments). By default
+`MUPIF_NS_LISTEN` is empty and the nameserver listens on all interfaces of the container (`INADDR_ANY`), as before.
+In a VPN deployment, set it to the container's VPN address, so that only the VPN reaches the nameserver, and set
+`MUPIF_NS_HOST` to the same address (the processes in the container connect to `MUPIF_NS_HOST`, which is
+`127.0.0.1` by default and is not listened on then). The VPN must be up for the nameserver to start; supervisor
+retries for about 3.5 minutes.
 
 ### Pyro TLS (optional)
 
@@ -114,7 +116,7 @@ with `mupif-cli ns serve` and `mupif-cli tls`; with an older mupif and `MUPIF_SS
 start rather than run without TLS. See *Pyro TLS* in the MuPIF documentation (distributed computing).
 
 1. Create the CA, on the administrator's computer (`ca.key` stays there), and a certificate of the container,
-   naming `MUPIF_NS_HOST` and `127.0.0.1`:
+   naming its VPN address and `127.0.0.1` (the addresses its servers are reached at):
 
    ```
    mupif-cli tls ca ~/mupif-ca

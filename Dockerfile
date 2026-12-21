@@ -29,6 +29,8 @@ ARG MUPIF_NS_PORT=10000
 # set to :: and [::] for ipv6 VPN
 ARG INADDR_ANY=0.0.0.0
 ARG INADDR_ANY_WITH_PORT=0.0.0.0
+# address the nameserver listens on; empty: INADDR_ANY (see start-nameserver); recommended: the VPN address
+ARG MUPIF_NS_LISTEN=
 # end build-time configuration
 
 # make sure MUPIF_NS_HOST and MUPIF_NS_PORT were specified (their default is empty)
@@ -47,6 +49,7 @@ ENV MUPIF_NS_PORT=${MUPIF_NS_PORT}
 ENV MUPIF_NS=${MUPIF_NS_HOST}:${MUPIF_NS_PORT}
 ENV INADDR_ANY=${INADDR_ANY}
 ENV INADDR_ANY_WITH_PORT=${INADDR_ANY_WITH_PORT}
+ENV MUPIF_NS_LISTEN=${MUPIF_NS_LISTEN}
 # can be mupif or granta (musicode)
 ENV MUPIFDB_REST_SERVER_TYPE=mupif
 # new for bookworm, see https://veronneau.org/python-311-pip-and-breaking-system-packages.html for explanation
