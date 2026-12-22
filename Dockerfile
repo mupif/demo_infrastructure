@@ -61,7 +61,7 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
 RUN useradd --create-home --home-dir ${MUPIF_HOME_DIR} --system mupif && echo "mupif:mupif" | chpasswd
 RUN mkdir -p ${MUPIF_HOME_DIR} && chown mupif: -R ${MUPIF_HOME_DIR}
 # Pyro5 and mupif's other dependencies come with the versions mupif is tested with, from mupif's requirements.txt
-# (installed below, after the monitor's requirements, so that its pins win)
+# (installed below, after the monitor's and mupifDB's requirements, so that its pins win)
 #
 # clone mupif monitor from git (master latest)
 RUN git clone --branch master https://github.com/mupif/mupif-openvpn-monitor.git ${MUPIF_MONITOR_OLD_DIR}
@@ -78,11 +78,14 @@ RUN git clone --branch ${MUPIFDB_BRANCH} https://github.com/mupif/MupifDB.git ${
 # DT Explorer (Digital Twin Explorer): the REST API serves its Explorer/ (static files, nothing to build) under
 # /dt_explorer/, see DT_EXPLORER_PATH in supervisor-mupifdb-*.conf; through the proxy: /api/dt_explorer/
 RUN git clone --branch ${DTEXPLORER_BRANCH} https://github.com/mupif/DTExplorer.git ${MUPIF_DTEXPLORER_DIR}
-# install mupif as editable (so that git pull inside container updates mupif automatically)
-RUN pip3 install -e ${MUPIF_GIT_DIR}
-# install mupif and mupifDB depenencies (mupifDB is run from the repo directory, no need to install)
-RUN pip3 install -r ${MUPIF_GIT_DIR}/requirements.txt
+# mupifDB's dependencies (mupifDB is run from the repo directory, no need to install). They include mupif from
+# git master: installed first, so that the mupif of MUPIF_BRANCH below replaces it, not the other way round
 RUN pip3 install -r ${MUPIF_DB_DIR}/requirements.txt
+# install mupif as editable (so that git pull inside container updates mupif automatically), then its dependencies
+RUN pip3 install -e ${MUPIF_GIT_DIR}
+RUN pip3 install -r ${MUPIF_GIT_DIR}/requirements.txt
+# the services import the checkout of MUPIF_BRANCH, not another mupif
+RUN cd / && python3 -c "import mupif, os; f = os.path.realpath(mupif.__file__); assert f.startswith(os.path.realpath('${MUPIF_GIT_DIR}')), f; print('mupif', mupif.__version__, f)"
 #
 # declare all services run
 # they all use 0.0.0.0 for interface IP, thus will bind to all interfaces within the container
