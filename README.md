@@ -75,6 +75,9 @@ python3 wireguard-generator/easier-wg-quick.py -c mp-test.json
    * `MUPIF_BRANCH` defines which MuPIF branch or tag will be pulled for the container (default: `master`). For a
      deployment that a rebuild does not change, give a release tag (such as `v2.4.0`). The versions of mupif's
      dependencies, Pyro5 included, are those of its `requirements.txt` (the versions it is tested with).
+   * `MUPIFDB_BRANCH` and `DTEXPLORER_BRANCH` likewise choose the branch or tag of MuPIF DB and DT Explorer
+     (default: `master`). The supervisor configuration of MuPIF DB's services does not depend on them:
+     `MUPIFDB_SUPERVISOR_CONF` selects `supervisor-mupifdb-<name>.conf` (default and only one: `master`).
 
 2. Adjust services/central/volumes so that `persistent` points to the presistent storage directory.
 

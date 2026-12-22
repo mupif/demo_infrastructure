@@ -92,7 +92,10 @@ COPY supervisor-monitor.conf /etc/supervisor/conf.d/monitor.conf
 COPY supervisor-schedmon.conf /etc/supervisor/conf.d/schedmon.conf
 COPY supervisor-proxy.conf /etc/supervisor/conf.d/proxy.conf
 # COPY supervisor-monitor.conf /etc/supervisor/conf.d/monitor.conf
-COPY supervisor-mupifdb-${MUPIFDB_BRANCH}.conf /etc/supervisor/conf.d/mupifdb.conf
+# the services of MuPIF DB: supervisor-mupifdb-<MUPIFDB_SUPERVISOR_CONF>.conf (only "master" exists), chosen
+# independently of MUPIFDB_BRANCH, which may be any branch or tag
+ARG MUPIFDB_SUPERVISOR_CONF=master
+COPY supervisor-mupifdb-${MUPIFDB_SUPERVISOR_CONF}.conf /etc/supervisor/conf.d/mupifdb.conf
 # make MUPIF_VPN_NAME available to supervisor
 ENV MUPIF_VPN_NAME=$MUPIF_VPN_NAME
 # the demo account (see mupif-demo-account); docker run -e MUPIF_DEMO_PASSWORD=… overrides it (declared here, late,
