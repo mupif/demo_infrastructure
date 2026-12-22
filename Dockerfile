@@ -60,7 +60,6 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ##
 RUN useradd --create-home --home-dir ${MUPIF_HOME_DIR} --system mupif && echo "mupif:mupif" | chpasswd
 RUN mkdir -p ${MUPIF_HOME_DIR} && chown mupif: -R ${MUPIF_HOME_DIR}
-RUN pip3 install --prefer-binary 'numpy>=1.20' 'scipy==1.11.0'
 # Pyro5 and mupif's other dependencies come with the versions mupif is tested with, from mupif's requirements.txt
 # (installed below, after the monitor's requirements, so that its pins win)
 #
