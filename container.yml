@@ -15,6 +15,12 @@ services:
 #      volumes:
 #      - mydata:/var/lib/mupif/persistent
 #      - ./persistent:/var/lib/mupif/persistent
+#      # Pyro TLS (optional, see README.md): certificates, and the variables naming them
+#      - ./tls:/etc/mupif/tls:ro
+#      environment:
+#      - MUPIF_SSL_CERT=/etc/mupif/tls/central.crt
+#      - MUPIF_SSL_KEY=/etc/mupif/tls/central.key
+#      - MUPIF_SSL_CA=/etc/mupif/tls/ca.crt
       ports:
 #      - 51821:51821
 #      - 8005:8005

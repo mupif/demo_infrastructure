@@ -72,7 +72,12 @@ python3 wireguard-generator/easier-wg-quick.py -c mp-test.json
 1. adjust `ARG` variables in `Dockerfile` in the services/central/build/args section of yml file for `docker-compose`:
 
    * `MUPIF_VPN_NAME` is name fo the VPN interface inside the container, and also name of `[vpn-name].conf` Wireguard configuration inside the persistent directory (see below).
-   * `MUPIF_BRANCH` defines which MuPIF branch will be pulled for the container (default: `master`).
+   * `MUPIF_BRANCH` defines which MuPIF branch or tag will be pulled for the container (default: `master`). For a
+     deployment that a rebuild does not change, give a release tag (such as `v2.4.0`). The versions of mupif's
+     dependencies, Pyro5 included, are those of its `requirements.txt` (the versions it is tested with).
+   * `MUPIFDB_BRANCH` and `DTEXPLORER_BRANCH` likewise choose the branch or tag of MuPIF DB and DT Explorer
+     (default: `master`). The supervisor configuration of MuPIF DB's services does not depend on them:
+     `MUPIFDB_SUPERVISOR_CONF` selects `supervisor-mupifdb-<name>.conf` (default and only one: `master`).
 
 2. Adjust services/central/volumes so that `persistent` points to the presistent storage directory.
 
@@ -96,6 +101,52 @@ The `persistent` directory (which can be mounted from anywhere) *must* be writab
 * `monitor-vpn.conf`, `monitor-mupif.conf` and `[vpn-name]-peers.json` (exact file name is specified in `monitor-vpn.conf`.
 
 In addition, `mongodb` directory and `nameserver.sqlite` storage will be create by services inside the container automatically.
+
+### Nameserver address
+
+The Pyro nameserver (`start-nameserver`) listens on `MUPIF_NS_LISTEN`:`MUPIF_NS_PORT` (build arguments). By default
+`MUPIF_NS_LISTEN` is empty and the nameserver listens on all interfaces of the container (`INADDR_ANY`), as before.
+In a VPN deployment, set it to the container's VPN address, so that only the VPN reaches the nameserver, and set
+`MUPIF_NS_HOST` to the same address (the processes in the container connect to `MUPIF_NS_HOST`, which is
+`127.0.0.1` by default and is not listened on then). The VPN must be up for the nameserver to start; supervisor
+retries for about 3.5 minutes.
+
+### Pyro TLS (optional)
+
+The VPN admits computers: every user and process of a computer in the VPN can reach the nameserver, register a model
+of its own under the name of a real one, or remove entries. With Pyro TLS, every Pyro connection is encrypted and
+both sides present a certificate of the platform's own CA; peers without one cannot connect. It is off by default.
+All MuPIF processes of the platform, inside the container and on the nodes, must use it, or none. It needs a mupif
+with `mupif-cli ns serve` and `mupif-cli tls`; with an older mupif and `MUPIF_SSL_*` set, the nameserver refuses to
+start rather than run without TLS. See *Pyro TLS* in the MuPIF documentation (distributed computing).
+
+1. Create the CA, on the administrator's computer (`ca.key` stays there), and a certificate of the container,
+   naming its VPN address and `127.0.0.1` (the addresses its servers are reached at):
+
+   ```
+   mupif-cli tls ca ~/mupif-ca
+   mupif-cli tls issue ~/mupif-ca central --host 10.0.0.1 --host 127.0.0.1
+   mkdir tls && cp ~/mupif-ca/ca.crt ~/mupif-ca/central.crt ~/mupif-ca/central.key tls/
+   ```
+
+2. Mount `tls` and set the variables in `container.yml` (commented out there):
+
+   ```
+         volumes:
+         - ./tls:/etc/mupif/tls:ro
+         environment:
+         - MUPIF_SSL_CERT=/etc/mupif/tls/central.crt
+         - MUPIF_SSL_KEY=/etc/mupif/tls/central.key
+         - MUPIF_SSL_CA=/etc/mupif/tls/ca.crt
+   ```
+
+   The services run as the container's `mupif` user, which must be able to read the key: give it the key's
+   ownership (`docker compose -f container.yml exec central id -u mupif` shows its uid; then
+   `sudo chown <uid> tls/central.key && chmod 0400 tls/central.key` on the host). Do not put the key into
+   `persistent` (made writable to everybody at every start).
+
+3. Each node of the platform (model servers, execution servers, workflows) gets a certificate of its own
+   (`mupif-cli tls issue ~/mupif-ca node1 --host <its VPN address>`) and sets the same three variables.
 
 ## Testing
 

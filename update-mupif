@@ -4,10 +4,12 @@ export PIP_BREAK_SYSTEM_PACKAGES=1
 main(){
 	# static files served by the REST API (no requirements, no restart needed)
 	git -C /var/lib/mupif/DTExplorer pull --ff
-	for d in /var/lib/mupif/{mupif-git,mupifDB,monitor-old}; do
+	# mupif-git last: mupifDB's requirements include mupif from git master, which the checkout must replace
+	for d in /var/lib/mupif/{mupifDB,monitor-old,mupif-git}; do
 	    git -C $d pull --ff
 	    python3 -m pip install -r $d/requirements.txt | grep -v 'Requirement already satisfied:' || true
 	done
+	python3 -m pip install -e /var/lib/mupif/mupif-git | grep -v 'Requirement already satisfied:' || true
         supervisorctl restart ex13 ex_tm ex_mm mupifdb-fastapi safeapi || true
 	sleep 2
         supervisorctl restart mupifdb-scheduler || true
