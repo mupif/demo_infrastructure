@@ -60,9 +60,6 @@ RUN pip3 install --prefer-binary 'numpy>=1.20' 'scipy==1.11.0'
 # install Pyro5 from git (this specific commit)
 RUN pip3 install --upgrade git+https://github.com/irmen/Pyro5.git@55bec91891bb9007441024186f3c62b06a3a6870
 #
-# clone mupif monitor from git (master latest)
-RUN git clone --branch master https://github.com/mupif/mupif-openvpn-monitor.git ${MUPIF_MONITOR_OLD_DIR}
-RUN pip3 install --upgrade -r ${MUPIF_MONITOR_OLD_DIR}/requirements.txt
 RUN git clone --branch master https://github.com/mupif/mupif-monitor.git ${MUPIF_MONITOR_DIR}
 #RUN #cd ${MUPIF_MONITOR_DIR}; npm install; MUPIF_API_URL="https://${MUPIF_VPN_NAME}.mupif.org/safe-api" npx quasar build
 # && (not ;): a failing install or build stops here, not later at the missing dist/
@@ -118,7 +115,8 @@ COPY mupif-demo-account /usr/local/bin/mupif-demo-account
 ##
 ## fix permissions before serving the files through apache
 RUN chown mupif: -R ${MUPIF_MONITOR_DIR}/dist
-# the proxy configuration and the landing page last: editing them does not rebuild the layers above
+# the proxy configuration, landing page, and mupifWeb last: editing them does not rebuild the layers above
 COPY --chown=mupif:mupif apache2.conf ${MUPIF_HOME_DIR}/apache2.conf
 COPY --chown=mupif:mupif www ${MUPIF_HOME_DIR}/www
+COPY --from=mupifweb --chown=mupif:mupif . ${MUPIF_HOME_DIR}/mupifWeb
 EXPOSE 80

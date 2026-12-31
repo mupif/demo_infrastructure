@@ -5,10 +5,7 @@ These are the ports the services think they run on (inside the container); the a
 - 22: ssh
 - 80: apache proxy (including static page directory) (this is not yet done in all containers)
 - 4000: Quasar-based monitor
-- 5000: old REST API
-- 8000: old monitor
 - 8005: full REST API (FastAPI)
-- 8006: "safe" REST API (FastAPI)
 - 8001: scheduler monitor (ttyd-based)
 - 10000: nameserver
 - 27017: MongoDB (where applicable)
@@ -21,19 +18,14 @@ The Munin container (which monitors all others) exposes port `80` (for Munin web
 Apache-based reverse proxy exposes all HTTP-based services on port 80 (accessing those services through their individual port will probably be deprecated in the future):
 
 - /api/ (8005; the proxy strips the prefix: the REST endpoints are at /api/api/, its documentation at /api/docs, and DT Explorer at /api/dt_explorer/)
-- /safe-api/ (8006)
 - /mon/ (4000)
 - /sched/ (8001)
-- /api-old/ (5000)
-- /mon-old/ (8000)
 
 # External container ports
 
 Internal docker ports are exposed to localhost ports (at mech, but only accessible locally); they are mapped for each network diferently, to avoid collisions, as specified in their respective `container.yml`. `?` stands for network index (0: musicode, 1: deema, 2: test,  3: sumo, 4: test6, 5: tinnit). 
 
-- 8000 → 800? (old static monitor)
 - 4000 → 805? (new Quarar-based monitor)
-- 8006 → 804? ("safe" REST API)
 - 80 → 808? (HTTP proxy)
 
 - Munin container only: 80 → 8888 (Munin web interface)
